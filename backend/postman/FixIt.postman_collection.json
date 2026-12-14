@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "FixIt Civic Platform API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "adminToken", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "issueId", "value": "" },
+    { "key": "referenceId", "value": "" },
+    { "key": "trackingToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Get Categories",
+      "request": { "method": "GET", "url": "{{baseUrl}}/categories" }
+    },
+    {
+      "name": "Check Duplicate Issues",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/issues/check-duplicates",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"subcategory\": \"Potholes\",\n  \"latitude\": 12.9716,\n  \"longitude\": 77.5946\n}"
+        }
+      }
+    },
+    {
+      "name": "Report Issue (Public)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/issues",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Broken streetlight near Park Gate\",\n  \"description\": \"Streetlight has been flickering and completely dark for 3 nights.\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"subcategory\": \"Broken streetlights\",\n  \"latitude\": 12.9716,\n  \"longitude\": 77.5946,\n  \"locality\": \"Central Ward\",\n  \"isAnonymous\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Track Issue",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/issues/track",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referenceId\": \"{{referenceId}}\",\n  \"trackingToken\": \"{{trackingToken}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@fixit.civic\",\n  \"password\": \"Admin@FixIt2026!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/admin/overview"
+      }
+    }
+  ]
+}
