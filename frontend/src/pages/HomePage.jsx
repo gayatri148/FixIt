@@ -18,7 +18,14 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { api } from '../lib/api';
-import { IssueCard } from '../components/issues/IssueCard';
+import { IssueCard, SkeletonIssueCard } from '../components/issues/IssueCard';
+import {
+  HeroCivicIllustration,
+  EmptyStateIllustration,
+} from '../components/illustrations/CivicIllustrations';
+import { useLanguage } from '../context/LanguageContext';
+import { useToast } from '../context/ToastContext';
+import { markIssueUpvoted } from '../lib/upvotes';
 
 const CATEGORY_ICONS = {
   Zap,
@@ -34,6 +41,8 @@ export function HomePage() {
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
+  const { showToast } = useToast();
 
   const { data: stats } = useQuery({
     queryKey: ['public-stats'],
@@ -52,8 +61,13 @@ export function HomePage() {
 
   const upvoteMutation = useMutation({
     mutationFn: (id) => api.post(`/issues/${id}/upvote`),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
+      markIssueUpvoted(id);
+      showToast('Thank you for supporting this issue!', 'success');
       queryClient.invalidateQueries({ queryKey: ['recent-issues'] });
+    },
+    onError: (err) => {
+      showToast(err.response?.data?.message || 'Could not record vote.', 'error');
     },
   });
 
@@ -74,12 +88,10 @@ export function HomePage() {
                 No Login Required · Anonymous Reporting Supported
               </span>
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
-                Report Civic Issues. <br className="hidden sm:inline" />
-                Track Real Resolution.
+                {t('heroTitle')}
               </h1>
               <p className="mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">
-                FixIt connects citizens directly with municipal teams to report potholes, broken streetlights,
-                water leaks, sanitation issues, and public safety hazards with full transparency.
+                {t('heroSubtitle')}
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3">
@@ -88,14 +100,14 @@ export function HomePage() {
                   className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-500"
                 >
                   <AlertTriangle className="h-4 w-4" />
-                  Report an Issue
+                  {t('reportIssue')}
                 </Link>
                 <Link
                   to="/issues?view=map"
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-800/60 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-800"
                 >
                   <MapPin className="h-4 w-4" />
-                  View Public Issue Map
+                  {t('viewMap')}
                 </Link>
               </div>
 
@@ -106,7 +118,7 @@ export function HomePage() {
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search by issue title, street, locality, or reference ID..."
+                    placeholder={t('searchPlaceholder')}
                     className="w-full rounded-xl border border-slate-700 bg-slate-800/80 py-3 pl-10 pr-4 text-sm text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
@@ -114,44 +126,45 @@ export function HomePage() {
                   type="submit"
                   className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
                 >
-                  Search
+                  {t('searchBtn')}
                 </button>
               </form>
             </div>
 
-            {/* Live Impact Stats */}
-            <div className="grid grid-cols-2 gap-4 lg:col-span-5">
-              <div className="rounded-2xl border border-slate-700/80 bg-slate-800/60 p-5">
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                  Issues Reported
-                </p>
-                <p className="mt-2 text-3xl font-bold text-white">{stats?.totalReported ?? '—'}</p>
-                <p className="mt-1 text-xs text-slate-400">Verified & active civic reports</p>
+            {/* Hero Illustration + Live Impact Stats */}
+            <div className="space-y-4 lg:col-span-5">
+              <div className="rounded-2xl border border-slate-700/60 bg-slate-800/40 p-3 backdrop-blur">
+                <HeroCivicIllustration className="mx-auto w-full max-w-md" />
               </div>
-              <div className="rounded-2xl border border-emerald-700/40 bg-emerald-950/40 p-5">
-                <p className="text-xs font-medium uppercase tracking-wider text-emerald-300">
-                  Issues Resolved
-                </p>
-                <p className="mt-2 text-3xl font-bold text-emerald-400">
-                  {stats?.totalResolved ?? '—'}
-                </p>
-                <p className="mt-1 text-xs text-emerald-200/70">Completed with evidence</p>
-              </div>
-              <div className="rounded-2xl border border-slate-700/80 bg-slate-800/60 p-5">
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                  In Progress
-                </p>
-                <p className="mt-2 text-3xl font-bold text-blue-400">{stats?.inProgress ?? '—'}</p>
-                <p className="mt-1 text-xs text-slate-400">Assigned to field teams</p>
-              </div>
-              <div className="rounded-2xl border border-slate-700/80 bg-slate-800/60 p-5">
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                  Resolution Rate
-                </p>
-                <p className="mt-2 text-3xl font-bold text-white">
-                  {stats?.resolutionRate !== undefined ? `${stats.resolutionRate}%` : '—'}
-                </p>
-                <p className="mt-1 text-xs text-slate-400">Across all valid reports</p>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-slate-700/80 bg-slate-800/70 p-4">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                    Issues Reported
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-white">{stats?.totalReported ?? '—'}</p>
+                </div>
+                <div className="rounded-2xl border border-emerald-700/40 bg-emerald-950/40 p-4">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-emerald-300">
+                    Issues Resolved
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-emerald-400">
+                    {stats?.totalResolved ?? '—'}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-700/80 bg-slate-800/70 p-4">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                    In Progress
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-blue-400">{stats?.inProgress ?? '—'}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-700/80 bg-slate-800/70 p-4">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                    Resolution Rate
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-white">
+                    {stats?.resolutionRate !== undefined ? `${stats.resolutionRate}%` : '—'}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -268,15 +281,16 @@ export function HomePage() {
         {loadingIssues ? (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-80 animate-pulse rounded-xl bg-slate-200" />
+              <SkeletonIssueCard key={n} />
             ))}
           </div>
         ) : recentIssues.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-            <p className="text-sm text-slate-600">No issues reported yet. Be the first to report one!</p>
+          <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <EmptyStateIllustration className="h-28 w-36" />
+            <p className="mt-2 text-sm text-slate-600">No issues reported yet. Be the first to report one!</p>
             <Link
               to="/report"
-              className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+              className="mt-4 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
             >
               Report an Issue
             </Link>

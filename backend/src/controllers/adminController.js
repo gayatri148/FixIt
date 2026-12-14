@@ -110,3 +110,15 @@ export async function uploadResolutionEvidence(req, res, next) {
     return next(err);
   }
 }
+
+export async function bulkUpdateIssues(req, res, next) {
+  try {
+    const result = await issueService.bulkUpdateIssues(req.body, req.admin);
+    return sendSuccess(res, {
+      message: `Updated ${result.updated} issue(s)`,
+      data: result,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}

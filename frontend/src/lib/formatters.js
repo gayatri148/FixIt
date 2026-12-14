@@ -39,3 +39,26 @@ export function isIssueOverdue(issue) {
   if (['Resolved', 'Rejected'].includes(issue.status)) return false;
   return new Date(issue.dueAt).getTime() < Date.now();
 }
+
+export function getSlaBadgeInfo(issue) {
+  if (!issue?.dueAt || ['Resolved', 'Rejected'].includes(issue.status)) return null;
+  const diffMs = new Date(issue.dueAt).getTime() - Date.now();
+  const absHours = Math.max(1, Math.round(Math.abs(diffMs) / (1000 * 60 * 60)));
+  const label = absHours >= 24 ? `${Math.round(absHours / 24)}d` : `${absHours}h`;
+
+  if (diffMs < 0) {
+    return {
+      overdue: true,
+      text: `Overdue by ${label}`,
+      className: 'bg-red-100 text-red-700 border-red-200',
+    };
+  }
+  return {
+    overdue: false,
+    text: `Due in ${label}`,
+    className:
+      absHours <= 24
+        ? 'bg-amber-100 text-amber-800 border-amber-200'
+        : 'bg-slate-100 text-slate-600 border-slate-200',
+  };
+}

@@ -137,6 +137,18 @@ function buildIssueQuery(filters = {}) {
     query.status = { $in: UNRESOLVED_STATUSES };
     query.dueAt = { $lt: new Date() };
   }
+  if (filters.lat !== undefined && filters.lng !== undefined && filters.radiusKm) {
+    const lat = Number(filters.lat);
+    const lng = Number(filters.lng);
+    const radiusKm = Number(filters.radiusKm);
+    if (!Number.isNaN(lat) && !Number.isNaN(lng) && !Number.isNaN(radiusKm) && radiusKm > 0) {
+      query.location = {
+        $geoWithin: {
+          $centerSphere: [[lng, lat], radiusKm / 6378.1],
+        },
+      };
+    }
+  }
   if (filters.search) {
     const regex = new RegExp(filters.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     query.$or = [
@@ -532,4 +544,24 @@ export async function getPublicSummaryStats() {
     inProgress,
     resolutionRate: total > 0 ? Math.round((resolved / total) * 100) : 0,
   };
+}
+
+export async function bulkUpdateIssues({ issueIds = [], action, team, assigneeName, note }, adminUser) {
+  const results = { updated: 0, failed: [] };
+  for (const id of issueIds) {
+    try {
+      if (action === 'verify') {
+        await updateIssueStatus(id, { status: ISSUE_STATUS.VERIFIED, note: note || 'Bulk verified by admin.' }, adminUser);
+        results.updated += 1;
+      } else if (action === 'assign' && team) {
+        await assignIssue(id, { team, assigneeName: assigneeName || '', note: note || `Bulk assigned to ${team}.` }, adminUser);
+        results.updated += 1;
+      } else {
+        results.failed.push({ id, reason: 'Unsupported bulk action or missing team.' });
+      }
+    } catch (err) {
+      results.failed.push({ id, reason: err.message });
+    }
+  }
+  return results;
 }

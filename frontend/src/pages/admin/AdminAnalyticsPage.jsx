@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { Download } from 'lucide-react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -17,6 +18,8 @@ import {
 } from 'recharts';
 import { api } from '../../lib/api';
 import { PriorityBadge, StatusBadge } from '../../components/common/StatusBadge';
+import { AdminDashboardIllustration } from '../../components/illustrations/CivicIllustrations';
+import { exportToCsv } from '../../lib/imageUtils';
 
 const PIE_COLORS = ['#10b981', '#3b82f6', '#f59e0b'];
 
@@ -32,11 +35,34 @@ export function AdminAnalyticsPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Civic Analytics & Trends</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Performance metrics, category distributions, and resolution speed across departments.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 p-6 text-white shadow-sm">
+        <div>
+          <span className="inline-block rounded-full bg-emerald-500/20 px-3 py-0.5 text-xs font-semibold text-emerald-200">
+            Performance Insights
+          </span>
+          <h1 className="mt-2 text-2xl font-bold">Civic Analytics & Trends</h1>
+          <p className="mt-1 text-sm text-slate-300">
+            Performance metrics, category distributions, and resolution speed across departments.
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              exportToCsv(
+                'fixit-category-analytics.csv',
+                (data?.categoryDistribution || []).map((c) => ({
+                  Category: c.category,
+                  Total: c.total,
+                  Resolved: c.resolved,
+                  Pending: c.pending,
+                }))
+              )
+            }
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/25"
+          >
+            <Download className="h-3.5 w-3.5" /> Export Category CSV
+          </button>
+        </div>
+        <AdminDashboardIllustration className="hidden h-24 w-40 shrink-0 sm:block" />
       </div>
 
       {/* KPI Row */}

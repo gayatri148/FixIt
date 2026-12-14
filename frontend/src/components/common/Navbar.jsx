@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Menu, X, ShieldCheck, Wrench } from 'lucide-react';
+import { Menu, X, ShieldCheck, Wrench, Globe } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const { admin } = useAuth();
+  const { lang, changeLanguage, t } = useLanguage();
 
   const navLinkClass = ({ isActive }) =>
     `text-sm font-medium transition-colors ${
@@ -25,28 +27,43 @@ export function Navbar() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-5 md:flex" aria-label="Main navigation">
           <NavLink to="/" className={navLinkClass}>
-            Home
+            {t('navHome')}
           </NavLink>
           <NavLink to="/issues" className={navLinkClass}>
-            Explore Issues
+            {t('navExplore')}
           </NavLink>
           <NavLink to="/track" className={navLinkClass}>
-            Track Complaint
+            {t('navTrack')}
           </NavLink>
           <NavLink
             to={admin ? '/admin' : '/admin/login'}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
           >
             <ShieldCheck className="h-4 w-4 text-slate-500" />
-            {admin ? 'Admin Dashboard' : 'Admin Login'}
+            {admin ? t('navDashboard') : t('navAdmin')}
           </NavLink>
+
+          <div className="flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1">
+            <Globe className="h-3.5 w-3.5 text-slate-400" />
+            <select
+              value={lang}
+              onChange={(e) => changeLanguage(e.target.value)}
+              aria-label="Select language"
+              className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none"
+            >
+              <option value="en">EN</option>
+              <option value="hi">HI</option>
+              <option value="es">ES</option>
+            </select>
+          </div>
+
           <Link
             to="/report"
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
           >
-            Report an Issue
+            {t('reportIssue')}
           </Link>
         </nav>
 
@@ -64,27 +81,40 @@ export function Navbar() {
         <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
           <div className="flex flex-col gap-3">
             <NavLink to="/" onClick={() => setOpen(false)} className={navLinkClass}>
-              Home
+              {t('navHome')}
             </NavLink>
             <NavLink to="/issues" onClick={() => setOpen(false)} className={navLinkClass}>
-              Explore Issues
+              {t('navExplore')}
             </NavLink>
             <NavLink to="/track" onClick={() => setOpen(false)} className={navLinkClass}>
-              Track Complaint
+              {t('navTrack')}
             </NavLink>
             <NavLink
               to={admin ? '/admin' : '/admin/login'}
               onClick={() => setOpen(false)}
               className={navLinkClass}
             >
-              {admin ? 'Admin Dashboard' : 'Admin Login'}
+              {admin ? t('navDashboard') : t('navAdmin')}
             </NavLink>
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-xs font-medium text-slate-500">Language</span>
+              <select
+                value={lang}
+                onChange={(e) => changeLanguage(e.target.value)}
+                aria-label="Select language"
+                className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700"
+              >
+                <option value="en">English (EN)</option>
+                <option value="hi">हिन्दी (HI)</option>
+                <option value="es">Español (ES)</option>
+              </select>
+            </div>
             <Link
               to="/report"
               onClick={() => setOpen(false)}
               className="rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white"
             >
-              Report an Issue
+              {t('reportIssue')}
             </Link>
           </div>
         </div>

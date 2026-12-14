@@ -5,6 +5,7 @@ import { api, resolveMediaUrl } from '../lib/api';
 import { StatusBadge, PriorityBadge } from '../components/common/StatusBadge';
 import { ActivityTimeline } from '../components/issues/ActivityTimeline';
 import { formatDateTime } from '../lib/formatters';
+import { TrackIllustration } from '../components/illustrations/CivicIllustrations';
 
 export function TrackIssuePage() {
   const [searchParams] = useSearchParams();
@@ -48,14 +49,19 @@ export function TrackIssuePage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2.5">
-          <ShieldCheck className="h-6 w-6 text-blue-600" />
-          <h1 className="text-2xl font-bold text-slate-900">Track Your Complaint</h1>
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="h-6 w-6 text-blue-600" />
+              <h1 className="text-2xl font-bold text-slate-900">Track Your Complaint</h1>
+            </div>
+            <p className="mt-1 max-w-xl text-sm text-slate-600">
+              Enter your Complaint Reference ID and Secure Tracking Token to view real-time progress
+              without logging in.
+            </p>
+          </div>
+          <TrackIllustration className="hidden h-28 w-40 shrink-0 sm:block" />
         </div>
-        <p className="mt-1 text-sm text-slate-600">
-          Enter your Complaint Reference ID and Secure Tracking Token to view real-time progress
-          without logging in.
-        </p>
 
         <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-3">
           <div>

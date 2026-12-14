@@ -1,17 +1,22 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { MapPin, ThumbsUp, Calendar, ArrowLeft, CheckCircle2, Users } from 'lucide-react';
+import { MapPin, ThumbsUp, Calendar, ArrowLeft, CheckCircle2, Users, Check, ZoomIn } from 'lucide-react';
 import { api, resolveMediaUrl } from '../lib/api';
 import { StatusBadge, PriorityBadge } from '../components/common/StatusBadge';
 import { IssueMap } from '../components/map/IssueMap';
 import { ActivityTimeline } from '../components/issues/ActivityTimeline';
+import { BeforeAfterSlider } from '../components/issues/BeforeAfterSlider';
+import { ImageLightbox } from '../components/common/ImageLightbox';
 import { formatDateTime } from '../lib/formatters';
+import { useToast } from '../context/ToastContext';
+import { hasUpvotedIssue, markIssueUpvoted } from '../lib/upvotes';
 
 export function IssueDetailsPage() {
   const { id } = useParams();
   const queryClient = useQueryClient();
-  const [voteError, setVoteError] = useState('');
+  const { showToast } = useToast();
+  const [lightbox, setLightbox] = useState({ open: false, images: [], index: 0 });
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['issue-detail', id],
@@ -21,11 +26,12 @@ export function IssueDetailsPage() {
   const upvoteMutation = useMutation({
     mutationFn: () => api.post(`/issues/${id}/upvote`),
     onSuccess: () => {
-      setVoteError('');
+      markIssueUpvoted(id);
+      showToast('Thank you for supporting this issue!', 'success');
       queryClient.invalidateQueries({ queryKey: ['issue-detail', id] });
     },
     onError: (err) => {
-      setVoteError(err.response?.data?.message || 'Unable to upvote.');
+      showToast(err.response?.data?.message || 'Unable to upvote.', 'error');
     },
   });
 
@@ -50,6 +56,13 @@ export function IssueDetailsPage() {
 
   const { issue, activities } = data;
   const coords = issue.location?.coordinates || [77.5946, 12.9716];
+  const supported = hasUpvotedIssue(issue._id);
+
+  const reportedUrls = (issue.images || []).map((img) => resolveMediaUrl(img.url));
+  const resolutionUrls = (issue.resolutionEvidence?.images || []).map((img) =>
+    resolveMediaUrl(img.url)
+  );
+  const canShowBeforeAfter = reportedUrls.length > 0 && resolutionUrls.length > 0;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
@@ -84,18 +97,18 @@ export function IssueDetailsPage() {
 
           <button
             type="button"
-            disabled={upvoteMutation.isPending}
+            disabled={upvoteMutation.isPending || supported}
             onClick={() => upvoteMutation.mutate()}
-            className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
+              supported
+                ? 'border-blue-200 bg-blue-50 text-blue-700'
+                : 'border-blue-200 bg-white text-blue-700 hover:bg-blue-50'
+            }`}
           >
-            <ThumbsUp className="h-4 w-4" />
-            Support ({issue.upvotes})
+            {supported ? <Check className="h-4 w-4" /> : <ThumbsUp className="h-4 w-4" />}
+            {supported ? `Supported (${issue.upvotes})` : `Support (${issue.upvotes})`}
           </button>
         </div>
-
-        {voteError && (
-          <p className="mt-3 text-xs font-medium text-amber-700">{voteError}</p>
-        )}
 
         <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
           {issue.description}
@@ -131,32 +144,46 @@ export function IssueDetailsPage() {
           </div>
         </div>
 
-        {/* Supporting Photos */}
-        {issue.images?.length > 0 && (
+        {/* Before / After Comparison Slider */}
+        {canShowBeforeAfter && (
           <div className="mt-8">
-            <h2 className="text-base font-semibold text-slate-900">Reported Photographs</h2>
+            <h2 className="mb-3 text-base font-semibold text-slate-900">
+              Before & After Comparison
+            </h2>
+            <BeforeAfterSlider beforeUrl={reportedUrls[0]} afterUrl={resolutionUrls[0]} />
+          </div>
+        )}
+
+        {/* Supporting Photos with Lightbox */}
+        {reportedUrls.length > 0 && (
+          <div className="mt-8">
+            <h2 className="text-base font-semibold text-slate-900">
+              Reported Photographs (click to zoom)
+            </h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              {issue.images.map((img, i) => (
-                <a
+              {reportedUrls.map((url, i) => (
+                <button
                   key={i}
-                  href={resolveMediaUrl(img.url)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="overflow-hidden rounded-xl border border-slate-200"
+                  type="button"
+                  onClick={() => setLightbox({ open: true, images: reportedUrls, index: i })}
+                  className="group relative overflow-hidden rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <img
-                    src={resolveMediaUrl(img.url)}
+                    src={url}
                     alt={`Issue evidence ${i + 1}`}
-                    className="h-48 w-full object-cover"
+                    className="h-48 w-full object-cover transition group-hover:scale-105"
                   />
-                </a>
+                  <span className="absolute bottom-2 right-2 rounded-lg bg-slate-900/70 p-1.5 text-white opacity-0 transition group-hover:opacity-100">
+                    <ZoomIn className="h-4 w-4" />
+                  </span>
+                </button>
               ))}
             </div>
           </div>
         )}
 
         {/* Resolution Evidence */}
-        {(issue.status === 'Resolved' || issue.resolutionEvidence?.images?.length > 0) && (
+        {(issue.status === 'Resolved' || resolutionUrls.length > 0) && (
           <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6">
             <div className="flex items-center gap-2 text-emerald-800">
               <CheckCircle2 className="h-5 w-5" />
@@ -165,15 +192,21 @@ export function IssueDetailsPage() {
             {issue.resolutionEvidence?.notes && (
               <p className="mt-2 text-sm text-emerald-900">{issue.resolutionEvidence.notes}</p>
             )}
-            {issue.resolutionEvidence?.images?.length > 0 && (
+            {resolutionUrls.length > 0 && (
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                {issue.resolutionEvidence.images.map((img, i) => (
-                  <img
+                {resolutionUrls.map((url, i) => (
+                  <button
                     key={i}
-                    src={resolveMediaUrl(img.url)}
-                    alt={`Resolution proof ${i + 1}`}
-                    className="h-44 w-full rounded-xl border border-emerald-200 object-cover"
-                  />
+                    type="button"
+                    onClick={() => setLightbox({ open: true, images: resolutionUrls, index: i })}
+                    className="group relative overflow-hidden rounded-xl border border-emerald-200"
+                  >
+                    <img
+                      src={url}
+                      alt={`Resolution proof ${i + 1}`}
+                      className="h-44 w-full object-cover transition group-hover:scale-105"
+                    />
+                  </button>
                 ))}
               </div>
             )}
@@ -197,6 +230,15 @@ export function IssueDetailsPage() {
           <ActivityTimeline activities={activities} />
         </div>
       </div>
+
+      {lightbox.open && (
+        <ImageLightbox
+          images={lightbox.images}
+          currentIndex={lightbox.index}
+          onClose={() => setLightbox((prev) => ({ ...prev, open: false }))}
+          onNavigate={(idx) => setLightbox((prev) => ({ ...prev, index: idx }))}
+        />
+      )}
     </div>
   );
 }

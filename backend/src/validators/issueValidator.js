@@ -72,3 +72,11 @@ export const updatePrioritySchema = z.object({
 export const addAdminNoteSchema = z.object({
   note: z.string().trim().min(2, 'Note cannot be empty').max(1000),
 });
+
+export const bulkUpdateIssuesSchema = z.object({
+  issueIds: z.array(z.string().min(1)).min(1, 'Select at least one issue'),
+  action: z.enum(['verify', 'assign']),
+  team: z.string().trim().optional(),
+  assigneeName: z.string().trim().optional(),
+  note: z.string().trim().max(500).optional(),
+});

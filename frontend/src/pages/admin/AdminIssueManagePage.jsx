@@ -6,7 +6,8 @@ import { api, resolveMediaUrl } from '../../lib/api';
 import { StatusBadge, PriorityBadge } from '../../components/common/StatusBadge';
 import { ActivityTimeline } from '../../components/issues/ActivityTimeline';
 import { IssueMap } from '../../components/map/IssueMap';
-import { formatDateTime, isIssueOverdue } from '../../lib/formatters';
+import { formatDateTime, getSlaBadgeInfo } from '../../lib/formatters';
+import { useToast } from '../../context/ToastContext';
 
 const NEXT_STATUS_MAP = {
   Reported: ['Verified', 'Rejected'],
@@ -20,6 +21,7 @@ const NEXT_STATUS_MAP = {
 export function AdminIssueManagePage() {
   const { id } = useParams();
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
 
   const [statusNote, setStatusNote] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
@@ -43,16 +45,16 @@ export function AdminIssueManagePage() {
 
   function refreshIssue(msg) {
     setFeedback({ type: 'success', message: msg });
+    showToast(msg, 'success');
     queryClient.invalidateQueries({ queryKey: ['admin-issue-detail', id] });
     queryClient.invalidateQueries({ queryKey: ['admin-overview'] });
     queryClient.invalidateQueries({ queryKey: ['admin-category-stats'] });
   }
 
   function handleError(err) {
-    setFeedback({
-      type: 'error',
-      message: err.response?.data?.message || 'Action failed.',
-    });
+    const msg = err.response?.data?.message || 'Action failed.';
+    setFeedback({ type: 'error', message: msg });
+    showToast(msg, 'error');
   }
 
   const statusMutation = useMutation({
@@ -119,7 +121,7 @@ export function AdminIssueManagePage() {
 
   const nextStatuses = NEXT_STATUS_MAP[issue.status] || [];
   const coords = issue.location?.coordinates || [77.5946, 12.9716];
-  const overdue = isIssueOverdue(issue);
+  const sla = getSlaBadgeInfo(issue);
 
   return (
     <div className="space-y-6">
@@ -136,9 +138,12 @@ export function AdminIssueManagePage() {
             <span className="font-mono text-xs font-bold text-slate-600">{issue.referenceId}</span>
             <StatusBadge status={issue.status} />
             <PriorityBadge priority={issue.priority} />
-            {overdue && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">
-                <AlertTriangle className="h-3.5 w-3.5" /> Overdue
+            {sla && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${sla.className}`}
+              >
+                {sla.overdue && <AlertTriangle className="h-3.5 w-3.5" />}
+                {sla.text}
               </span>
             )}
           </div>

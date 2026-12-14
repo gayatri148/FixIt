@@ -6,6 +6,7 @@ import { uploadImages } from '../middleware/upload.js';
 import {
   addAdminNoteSchema,
   assignIssueSchema,
+  bulkUpdateIssuesSchema,
   updateIssueStatusSchema,
   updatePrioritySchema,
 } from '../validators/issueValidator.js';
@@ -21,6 +22,7 @@ router.use(
 router.get('/overview', adminController.getDashboardOverview);
 router.get('/analytics', adminController.getAnalytics);
 router.get('/issues', adminController.listAdminIssues);
+router.post('/issues/bulk', validate(bulkUpdateIssuesSchema), adminController.bulkUpdateIssues);
 router.get('/issues/:id', adminController.getAdminIssue);
 router.patch('/issues/:id/status', validate(updateIssueStatusSchema), adminController.updateIssueStatus);
 router.patch('/issues/:id/assign', validate(assignIssueSchema), adminController.assignIssue);

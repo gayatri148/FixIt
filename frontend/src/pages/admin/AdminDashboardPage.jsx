@@ -10,6 +10,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { AdminDashboardIllustration } from '../../components/illustrations/CivicIllustrations';
 
 export function AdminDashboardPage() {
   const { data: overview, isLoading: loadingOverview } = useQuery({
@@ -70,19 +71,23 @@ export function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 p-6 text-white shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Administrative Overview</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <span className="inline-block rounded-full bg-blue-500/20 px-3 py-0.5 text-xs font-semibold text-blue-200">
+            Command Center
+          </span>
+          <h1 className="mt-2 text-2xl font-bold">Administrative Overview</h1>
+          <p className="mt-1 text-sm text-slate-300">
             Monitor live complaint metrics and manage issues organized by category.
           </p>
+          <Link
+            to="/admin/analytics"
+            className="mt-4 inline-block rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-500"
+          >
+            View Full Analytics →
+          </Link>
         </div>
-        <Link
-          to="/admin/analytics"
-          className="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
-        >
-          View Full Analytics →
-        </Link>
+        <AdminDashboardIllustration className="hidden h-28 w-44 shrink-0 sm:block" />
       </div>
 
       {/* Stat Cards */}
