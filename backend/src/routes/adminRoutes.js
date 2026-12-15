@@ -2,7 +2,7 @@ import { Router } from 'express';
 import * as adminController from '../controllers/adminController.js';
 import { authenticateAdmin, authorizeRoles } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
-import { uploadImages } from '../middleware/upload.js';
+import { uploadImages, validateUploadedImages } from '../middleware/upload.js';
 import {
   addAdminNoteSchema,
   assignIssueSchema,
@@ -31,6 +31,7 @@ router.post('/issues/:id/notes', validate(addAdminNoteSchema), adminController.a
 router.post(
   '/issues/:id/resolution-evidence',
   uploadImages.array('images', 5),
+  validateUploadedImages,
   adminController.uploadResolutionEvidence
 );
 

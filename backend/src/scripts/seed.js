@@ -9,16 +9,19 @@ import { generateReferenceId, generateTrackingToken, hashToken } from '../utils/
 import { calculateDueDate, computePriorityScore } from '../services/priorityService.js';
 
 async function seed() {
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim();
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+
+  if (!adminEmail || !adminPassword || adminPassword.length < 12) {
+    throw new Error('Set SEED_ADMIN_EMAIL and a SEED_ADMIN_PASSWORD of at least 12 characters before seeding.');
+  }
+
   await connectDB();
   console.log('Connected to MongoDB. Seeding FixIt database...');
 
   await ensureDefaultCategories();
   const categories = await Category.find().lean();
   const catBySlug = new Map(categories.map((c) => [c.slug, c]));
-
-  // Seed default admin users if missing
-  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@fixit.civic';
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'Admin@FixIt2026!';
 
   let admin = await User.findOne({ email: adminEmail });
   if (!admin) {
@@ -29,7 +32,7 @@ async function seed() {
       role: USER_ROLES.SUPER_ADMIN,
       department: 'Municipal Operations Center',
     });
-    console.log(`Created admin user: ${adminEmail} (password: ${adminPassword})`);
+    console.log(`Created admin user: ${adminEmail}`);
   }
 
   const issueCount = await Issue.countDocuments();

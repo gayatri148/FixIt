@@ -3,6 +3,8 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary.js';
+import { AppError } from '../utils/AppError.js';
+import { detectImageType } from '../utils/imageType.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,7 +28,11 @@ function uploadBufferToCloudinary(buffer, folder) {
 
 async function saveBufferLocally(file) {
   await fs.mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
-  const ext = path.extname(file.originalname || '') || '.jpg';
+  const imageType = detectImageType(file.buffer);
+  if (!imageType) {
+    throw new AppError('Uploaded file content is not a supported image format.', 400);
+  }
+  const ext = imageType.extension;
   const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
   const fullPath = path.join(LOCAL_UPLOAD_DIR, filename);
   await fs.writeFile(fullPath, file.buffer);
@@ -39,11 +45,14 @@ async function saveBufferLocally(file) {
 export async function uploadIssueImages(files = [], folder = 'fixit/issues') {
   if (!files || files.length === 0) return [];
 
-  const uploads = files.map((file) =>
-    isCloudinaryConfigured
+  const uploads = files.map((file) => {
+    if (!detectImageType(file.buffer)) {
+      throw new AppError('Uploaded file content is not a supported image format.', 400);
+    }
+    return isCloudinaryConfigured
       ? uploadBufferToCloudinary(file.buffer, folder)
-      : saveBufferLocally(file)
-  );
+      : saveBufferLocally(file);
+  });
 
   return Promise.all(uploads);
 }

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
-import L from 'leaflet';
+import L from './leafletSetup';
 import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { Link } from 'react-router-dom';
@@ -48,10 +48,14 @@ function ClusteredMarkers({ issues, onSelectIssue }) {
   const map = useMap();
 
   useEffect(() => {
-    const clusterGroup = L.markerClusterGroup({
-      chunkedLoading: true,
-      maxClusterRadius: 45,
-    });
+    const createCluster = L.markerClusterGroup || window.L?.markerClusterGroup;
+    const clusterGroup =
+      typeof createCluster === 'function'
+        ? createCluster({
+            chunkedLoading: true,
+            maxClusterRadius: 45,
+          })
+        : L.layerGroup();
 
     issues.forEach((issue) => {
       const coords = issue.location?.coordinates;

@@ -96,18 +96,38 @@ describe('FixIt Backend API Workflows', () => {
       .field('reporterName', 'Jane Citizen')
       .field('reporterContact', 'jane@example.com')
       .field('consentGiven', 'true')
-      .attach('images', TINY_PNG, { filename: 'pothole.png', contentType: 'image/png' });
+      .attach('images', TINY_PNG, { filename: 'pothole.html', contentType: 'image/png' });
 
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
     expect(res.body.data.trackingCredentials.referenceId).toMatch(/^FIX-\d{4}-/);
     expect(res.body.data.trackingCredentials.trackingToken).toBeTruthy();
     expect(res.body.data.issue.images).toHaveLength(1);
+    expect(res.body.data.issue.images[0].url).toMatch(/\.png$/);
     expect(res.body.data.issue.reporter).toBeUndefined();
 
     publicIssueId = res.body.data.issue._id;
     publicRefId = res.body.data.trackingCredentials.referenceId;
     publicTrackToken = res.body.data.trackingCredentials.trackingToken;
+  });
+
+  it('rejects file content that does not match its declared image MIME type', async () => {
+    const res = await request(app)
+      .post('/api/issues')
+      .field('title', 'Spoofed image upload')
+      .field('description', 'This upload declares an image MIME type but contains HTML.')
+      .field('categoryId', roadsCategory._id)
+      .field('subcategory', 'Potholes')
+      .field('latitude', '12.9716')
+      .field('longitude', '77.5946')
+      .field('locality', 'Central Ward')
+      .attach('images', Buffer.from('<script>alert(1)</script>'), {
+        filename: 'payload.png',
+        contentType: 'image/png',
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/content does not match/);
   });
 
   it('allows anonymous issue submission without storing personal info', async () => {

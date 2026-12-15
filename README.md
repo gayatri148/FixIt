@@ -126,14 +126,19 @@ Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `fr
 PORT=5000
 NODE_ENV=development
 MONGODB_URI=mongodb://127.0.0.1:27017/fixit
-JWT_SECRET=replace-with-a-strong-random-secret
+# Set a unique secret of at least 32 characters before starting the backend.
+JWT_SECRET=
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
+SEED_ADMIN_EMAIL=
+SEED_ADMIN_PASSWORD=
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 DUPLICATE_RADIUS_METERS=250
 ```
+
+Generate a JWT secret, for example, with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and set the result as `JWT_SECRET`. The backend refuses to start in non-test environments when the secret is missing, shorter than 32 characters, or a known placeholder. The seed command requires `SEED_ADMIN_EMAIL` and a unique `SEED_ADMIN_PASSWORD` of at least 12 characters; it does not create an administrator with default credentials.
 
 ```env
 # frontend/.env
@@ -146,13 +151,17 @@ VITE_MEDIA_URL=http://localhost:5000
 ## 9. Running Frontend and Backend
 
 ### Seed Initial Categories, Admin Account, and Sample Issues
+Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `backend/.env` before running the seed command. Use a unique password with at least 12 characters; the seeder has no default administrator credentials and never logs the password.
+
+```env
+SEED_ADMIN_EMAIL=admin@example.com
+SEED_ADMIN_PASSWORD=replace-with-a-unique-password-of-at-least-12-characters
+```
+
 ```bash
 cd backend
 npm run seed
 ```
-Default seeded admin credentials:
-- Email: `admin@fixit.civic`
-- Password: `Admin@FixIt2026!`
 
 ### Start Backend
 ```bash

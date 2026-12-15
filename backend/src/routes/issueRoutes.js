@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import * as issueController from '../controllers/issueController.js';
 import { validate } from '../middleware/validate.js';
-import { uploadImages } from '../middleware/upload.js';
+import { uploadImages, validateUploadedImages } from '../middleware/upload.js';
 import { issueSubmissionLimiter, voteLimiter } from '../middleware/rateLimiter.js';
 import {
   createIssueSchema,
@@ -19,6 +19,7 @@ router.post(
   '/',
   issueSubmissionLimiter,
   uploadImages.array('images', 5),
+  validateUploadedImages,
   validate(createIssueSchema),
   issueController.createIssue
 );

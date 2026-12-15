@@ -37,7 +37,16 @@ export function createApp() {
     app.use(morgan('dev'));
   }
 
-  app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
+  app.use(
+    '/uploads',
+    express.static(path.resolve(__dirname, '../uploads'), {
+      setHeaders(res) {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+        res.setHeader('Content-Disposition', 'attachment');
+      },
+    })
+  );
 
   app.get('/api/health', (_req, res) => {
     res.json({

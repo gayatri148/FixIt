@@ -1,5 +1,6 @@
 import multer from 'multer';
 import { AppError } from '../utils/AppError.js';
+import { detectImageType } from '../utils/imageType.js';
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -15,6 +16,17 @@ function fileFilter(_req, file, cb) {
     return cb(new AppError('Only JPEG, PNG, and WEBP image files are allowed.', 400));
   }
   return cb(null, true);
+}
+
+export function validateUploadedImages(req, _res, next) {
+  for (const file of req.files || []) {
+    const detectedType = detectImageType(file.buffer);
+    if (!detectedType || (file.mimetype !== detectedType.mimeType && file.mimetype !== 'image/jpg')) {
+      return next(new AppError('Uploaded file content does not match a supported image format.', 400));
+    }
+    file.detectedImageType = detectedType;
+  }
+  return next();
 }
 
 export const uploadImages = multer({
