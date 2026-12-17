@@ -1,45 +1,49 @@
 # FixIt – Community Issue Reporting & Resolution Platform
 
-## 1. Project Description
+## 1. Project Name & Description
 
-**FixIt** is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) civic-tech platform that enables citizens to report public infrastructure and environmental issues—such as potholes, broken streetlights, exposed electrical wires, garbage dumping, water leakage, and open manholes—and track their resolution transparently.
+**FixIt** is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) civic-technology platform that enables citizens to report public infrastructure and environmental issues—such as potholes, broken streetlights, exposed electrical wires, garbage dumping, water leakage, and open manholes—and transparently track their resolution.
 
-Citizens can report issues **without creating an account**, optionally **anonymously**, attach photographs, pinpoint locations on an interactive map, upvote existing reports, and track complaints using a secure Reference ID and Tracking Token. Administrators have a separate JWT-authenticated dashboard featuring category-wise queues, lifecycle enforcement, priority scoring, resolution evidence uploads, and visual analytics.
+Citizens can submit complaints **without creating an account**, optionally **anonymously**, attach compressed photographs, pinpoint locations on an interactive map, upvote existing nearby reports, and track progress using a unique Reference ID, Tracking Token, and QR receipt. Administrators have a dedicated JWT-authenticated portal featuring category-wise queues, Kanban/table views, SLA countdowns, enforced status workflows, resolution evidence uploads, and visual analytics.
 
 ---
 
-## 2. Feature Documentation
+## 2. Features & Functionality
 
 ### Citizen-Facing Features
-- **Zero-Friction Reporting**: Submit issues without registration or login.
-- **Anonymous Reporting Toggle**: Hides and omits personal contact data from both public and admin views while issuing a unique `referenceId` and `trackingToken`.
-- **Interactive Map & Geolocation**: Pinpoint coordinates via Leaflet + OpenStreetMap, browser GPS geolocation, or Nominatim address search.
-- **Geographic Duplicate Detection**: Queries MongoDB `2dsphere` geospatial index for unresolved issues in the same category/subcategory within a configurable radius (default 250m) and offers to upvote an existing report instead.
-- **Public Issue Explorer**: Card-based list view and interactive map view with search, category/subcategory, status, priority, and sort filters.
-- **Community Upvoting**: Server-side duplicate-vote prevention using a unique `(issue, voterHash)` index.
-- **Secure Complaint Tracking**: Track status history, assigned team, and resolution evidence via `referenceId` + `trackingToken`.
+- **Zero-Login, 4-Step Guided Reporting Wizard**: Step-by-step flow (`Category` → `Details & Photos` → `Pin Location` → `Privacy & Submit`) with real-time validation.
+- **Anonymous Reporting Toggle**: Omits and hides personal contact details from both public and admin views while issuing a unique `referenceId` and `trackingToken`.
+- **Drag-and-Drop Photo Upload & Compression**: Compresses uploaded JPEG/PNG/WEBP images client-side before submission; supports up to 5 photos per report.
+- **Interactive Map, GPS & Reverse Geocoding**: Pinpoint locations via Leaflet + OpenStreetMap, browser geolocation, or address search, with automatic `Street` and `Locality` auto-fill.
+- **Geographic Duplicate Detection**: Queries MongoDB `2dsphere` geospatial index for unresolved issues in the same category/subcategory within a configurable radius (default 250m) and allows citizens to upvote an existing report instead.
+- **Public Issue Explorer & Clustered Map**: Card-based list view and clustered Leaflet map view (`leaflet.markercluster`) with color-coded category pins, slide-over preview drawer, `"Near Me"` distance filter (`1 km`, `5 km`, `10 km`), and search/category/status/priority filters.
+- **Community Upvoting**: Server-side duplicate-vote prevention using a unique `(issue, voterHash)` index plus persistent client-side `"Supported"` state.
+- **Before/After Slider, Image Lightbox & QR Tracking Receipt**: Interactive before/after comparison slider on resolved issues, keyboard-accessible image lightbox, and printable/QR tracking receipt for `/track`.
+- **Multi-Language Support (i18n) & Mobile Bottom Bar**: Language switcher (`English`, `Hindi`, `Spanish`) and a sticky mobile navigation bar.
 
 ### Administrative Features
-- **Secure Admin Authentication**: Separate login with `bcryptjs` password hashing, JWT tokens, and role-based access control (`super_admin`, `admin`, `moderator`).
-- **Live Dashboard Overview**: Consistent MongoDB-backed counts for Total, Finished (`Resolved`), Ongoing (`Assigned`, `In Progress`), Unfinished (`Reported`, `Verified`), Rejected, and Overdue issues.
-- **Category-Wise Issue Management**: Dedicated category cards and per-category management queues with subcategory, status, priority, overdue, search, sort, and pagination controls.
-- **Enforced Issue Lifecycle**: Backend-validated state machine (`Reported → Verified → Assigned → In Progress → Resolved`, or `Rejected` with reason).
-- **Transparent Priority Scoring**: Calculated from severity, community upvotes, issue age, and overdue status, with manual admin override support.
-- **Resolution Evidence**: Upload completion photos and notes when resolving issues.
-- **Extensible Classifications**: Add categories and subcategories dynamically from the Admin Portal without code changes.
-- **Analytics Dashboard**: Recharts visualizations for category distribution, resolved vs. pending breakdown, monthly trends, average resolution time, top affected localities, and high-priority unresolved issues.
+- **Secure Admin Authentication & RBAC**: Separate login with `bcryptjs` password hashing, JWT tokens, and role-based access control (`super_admin`, `admin`, `moderator`).
+- **Live Dashboard Overview**: Real-time MongoDB counts for Total, Finished (`Resolved`), Ongoing (`Assigned`, `In Progress`), Unfinished (`Reported`, `Verified`), Rejected, and Overdue issues.
+- **Category-Wise Queues (Table & Kanban Views)**: Dedicated per-category management pages with Table and 5-column Kanban views, subcategory/status/priority/overdue filters, bulk verify/assign actions, SLA countdown badges (`Due in Xh/Xd` / `Overdue by Xd`), and CSV export.
+- **Enforced Issue Lifecycle**: Backend-validated transitions (`Reported → Verified → Assigned → In Progress → Resolved`, or `Rejected` with reason).
+- **Transparent Priority Scoring**: Computed from severity, community upvotes, issue age, and overdue status, with manual admin override support.
+- **Resolution Evidence & Activity Timeline**: Upload completion photos/notes when resolving issues, with a full chronological audit trail.
+- **Extensible Classifications & Analytics**: Add categories/subcategories dynamically from the Admin Portal and view Recharts analytics (category distribution, resolved vs. pending, monthly trends, average resolution time, and top affected localities).
 
 ---
 
-## 3. Technology Stack
+## 3. Technologies Used
 
-- **Frontend**: React 18, Vite, Tailwind CSS, React Router, TanStack Query, Axios, Leaflet (`react-leaflet`), Recharts, Lucide Icons.
-- **Backend**: Node.js, Express.js, Mongoose, MongoDB Atlas / MongoDB, Zod, JWT (`jsonwebtoken`), `bcryptjs`, Multer, Cloudinary (with local `/uploads` fallback), Helmet, `express-rate-limit`.
-- **Testing**: Vitest, Supertest, `mongodb-memory-server`, Postman.
+- **Frontend**: React 18, Vite, Tailwind CSS, React Router, TanStack Query, Axios, Leaflet (`react-leaflet`, `leaflet.markercluster`), Recharts, `qrcode.react`, Lucide Icons.
+- **Backend**: Node.js, Express.js, Mongoose, MongoDB Atlas, Zod, JWT (`jsonwebtoken`), `bcryptjs`, Multer, Cloudinary (with local `/uploads` fallback), Helmet, `express-rate-limit`.
+- **Testing & Tooling**: Vitest, Supertest, `mongodb-memory-server`, Postman.
+- **Deployment**: Vercel (Frontend), Render (Backend API), MongoDB Atlas (Database).
 
 ---
 
-## 4. Architecture Diagram
+## 4. Application Architecture
+
+FixIt uses a **modular monolithic MERN architecture** separating HTTP routing, request validation, business services, and Mongoose data models:
 
 ```mermaid
 flowchart LR
@@ -50,63 +54,48 @@ flowchart LR
         API --> Auth["Auth & RBAC Middleware"]
         API --> Val["Zod Validators & Rate Limiter"]
         Val --> Services["Business Services (Issue, Priority, Duplicate, Analytics)"]
-        Services --> Upload["Upload Service (Cloudinary / Local)"]
+        Services --> Upload["Upload Service (Cloudinary / Local Fallback)"]
     end
 
-    Services -->|Mongoose + 2dsphere| DB[("MongoDB")]
+    Services -->|Mongoose + 2dsphere| DB[("MongoDB Atlas")]
+```
+
+### Project Structure
+```text
+├── backend/
+│   ├── src/
+│   │   ├── config/        # env, db (with DNS fallback), cloudinary, constants
+│   │   ├── controllers/   # HTTP request/response handlers
+│   │   ├── middleware/    # JWT auth, RBAC, Multer upload, Zod validate, rate limiter
+│   │   ├── models/        # User, Category, Issue, Vote, Activity
+│   │   ├── routes/        # auth, categories, issues, admin
+│   │   ├── services/      # business logic, priority scoring, duplicate check, analytics
+│   │   ├── validators/    # Zod schemas
+│   │   ├── utils/         # AppError, apiResponse, tokens, imageType
+│   │   └── scripts/       # seed.js
+│   ├── tests/             # Vitest + Supertest integration tests
+│   └── postman/           # Postman collection
+└── frontend/
+    ├── src/
+    │   ├── components/    # Navbar, Footer, MobileBottomBar, IssueMap, IssueCard, Lightbox, Illustrations
+    │   ├── context/       # AuthContext, ToastContext, LanguageContext
+    │   ├── lib/           # api, formatters, imageUtils, upvotes
+    │   └── pages/         # Citizen & Admin pages
+    └── vercel.json        # SPA rewrite rules
 ```
 
 ---
 
-## 5. Database Schema Overview
-
-- **`users`**: Admin accounts (`name`, `email`, `password` hashed with bcrypt, `role`, `department`, `isActive`).
-- **`categories`**: Extensible categories (`name`, `slug`, `icon`, `color`, `defaultSeverity`, embedded `subcategories[]`).
-- **`issues`**: Core complaint records (`referenceId`, `trackingTokenHash`, `title`, `description`, `category`, `subcategory`, `status`, `severity`, `priority`, `priorityScore`, GeoJSON `location` with `2dsphere` index, `address`, `images`, `resolutionEvidence`, `isAnonymous`, `reporter`, `upvotes`, `assignedTo`, `dueAt`).
-- **`votes`**: Community upvotes (`issue`, `voterHash`) with unique compound index `{ issue: 1, voterHash: 1 }`.
-- **`activities`**: Chronological audit timeline (`issue`, `action`, `fromStatus`, `toStatus`, `message`, `performedBy`, `actorLabel`).
-
----
-
-## 6. API Documentation
-
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Public | Health check |
-| `GET` | `/api/categories` | Public | List active categories & subcategories |
-| `GET` | `/api/issues/stats` | Public | Homepage summary counts |
-| `GET` | `/api/issues` | Public | List/filter/paginate public issues |
-| `POST` | `/api/issues/check-duplicates` | Public | Geospatial duplicate detection |
-| `POST` | `/api/issues` | Public | Submit new issue (multipart/form-data) |
-| `GET` | `/api/issues/:id` | Public | Get issue details & activity timeline |
-| `POST` | `/api/issues/:id/upvote` | Public | Upvote an issue (1 per voter) |
-| `POST` | `/api/issues/track` | Public | Track complaint by `referenceId` + `trackingToken` |
-| `POST` | `/api/auth/login` | Public | Admin login |
-| `GET` | `/api/auth/me` | Admin | Get current admin profile |
-| `GET` | `/api/categories/stats` | Admin | Category-wise issue counts |
-| `POST` | `/api/categories` | Admin | Create new category |
-| `POST` | `/api/categories/:id/subcategories` | Admin | Add subcategory |
-| `GET` | `/api/admin/overview` | Admin | Dashboard status overview counts |
-| `GET` | `/api/admin/analytics` | Admin | Trends, distributions, KPIs |
-| `GET` | `/api/admin/issues` | Admin | Admin filtered issue queue |
-| `PATCH` | `/api/admin/issues/:id/status` | Admin | Transition issue status |
-| `PATCH` | `/api/admin/issues/:id/assign` | Admin | Assign team/officer |
-| `PATCH` | `/api/admin/issues/:id/priority` | Admin | Override issue priority |
-| `POST` | `/api/admin/issues/:id/notes` | Admin | Add progress note |
-| `POST` | `/api/admin/issues/:id/resolution-evidence` | Admin | Upload resolution photos & resolve |
-
----
-
-## 7. Installation & Setup Instructions
+## 5. Setup & Installation Instructions
 
 ### Prerequisites
 - Node.js >= 20
-- MongoDB Atlas URI or local MongoDB instance
+- MongoDB Atlas URI (or local MongoDB instance)
 
-### Clone & Install
+### 1. Clone & Install Dependencies
 ```bash
-git clone <repository-url>
-cd frigge
+git clone https://github.com/gayatri148/FixIt.git
+cd FixIt
 
 cd backend
 npm install
@@ -115,30 +104,24 @@ cd ../frontend
 npm install
 ```
 
----
-
-## 8. Environment Variable Examples
-
+### 2. Configure Environment Variables
 Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`:
 
 ```env
 # backend/.env
 PORT=5000
 NODE_ENV=development
-MONGODB_URI=mongodb://127.0.0.1:27017/fixit
-# Set a unique secret of at least 32 characters before starting the backend.
-JWT_SECRET=
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/fixit?retryWrites=true&w=majority
+JWT_SECRET=replace-with-a-strong-random-secret-at-least-32-chars
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
-SEED_ADMIN_EMAIL=
-SEED_ADMIN_PASSWORD=
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 DUPLICATE_RADIUS_METERS=250
+SEED_ADMIN_EMAIL=admin@fixit.civic
+SEED_ADMIN_PASSWORD=YourStrongAdminPassword123!
 ```
-
-Generate a JWT secret, for example, with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and set the result as `JWT_SECRET`. The backend refuses to start in non-test environments when the secret is missing, shorter than 32 characters, or a known placeholder. The seed command requires `SEED_ADMIN_EMAIL` and a unique `SEED_ADMIN_PASSWORD` of at least 12 characters; it does not create an administrator with default credentials.
 
 ```env
 # frontend/.env
@@ -148,28 +131,21 @@ VITE_MEDIA_URL=http://localhost:5000
 
 ---
 
-## 9. Running Frontend and Backend
+## 6. Instructions to Run the Application
 
-### Seed Initial Categories, Admin Account, and Sample Issues
-Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `backend/.env` before running the seed command. Use a unique password with at least 12 characters; the seeder has no default administrator credentials and never logs the password.
-
-```env
-SEED_ADMIN_EMAIL=admin@example.com
-SEED_ADMIN_PASSWORD=replace-with-a-unique-password-of-at-least-12-characters
-```
-
+### Seed Initial Categories, Admin Account & Sample Issues
 ```bash
 cd backend
 npm run seed
 ```
 
-### Start Backend
+### Start Backend Server
 ```bash
 cd backend
 npm run dev
 ```
 
-### Start Frontend
+### Start Frontend Development Server
 ```bash
 cd frontend
 npm run dev
@@ -177,42 +153,60 @@ npm run dev
 
 Open `http://localhost:5173` in your browser.
 
----
-
-## 10. Screenshots & Demonstration Links
-
-- Citizen Home & Live Stats: `http://localhost:5173/`
-- Issue Reporting Form (Map + Duplicate Detection): `http://localhost:5173/report`
-- Public Issue Explorer & Map: `http://localhost:5173/issues`
-- Secure Complaint Tracker: `http://localhost:5173/track`
-- Admin Dashboard & Analytics: `http://localhost:5173/admin`
-
----
-
-## 11. Testing Instructions
-
-### Automated Integration Tests (Vitest + Supertest + MongoDB Memory Server)
+### Run Automated Tests
 ```bash
 cd backend
 npm test
 ```
 
-### Postman Collection
-Import `backend/postman/FixIt.postman_collection.json` into Postman to test citizen reporting, duplicate checks, upvoting, tracking, and admin workflows.
+---
+
+## 7. Screenshots & Demonstration
+
+### Live Deployment Links
+- **Live Frontend (Vercel):** `https://fixit20-mu.vercel.app`
+- **Live Backend API (Render):** `https://fixit-x8p8.onrender.com/api/health`
+
+### Key Walkthrough Flows
+1. **Home & Live Stats (`/`)**: Search issues, browse 7 civic categories, and view total reported/resolved metrics.
+2. **4-Step Issue Reporting (`/report`)**: Select category/subcategory → upload compressed photos → pin location with auto-filled address & duplicate check → toggle anonymous mode → receive Reference ID, Tracking Token, and printable QR receipt.
+3. **Public Explorer & Map (`/issues?view=map`)**: Switch between Card List and Clustered Map views, filter by `"Near Me"` radius, click pins for the slide-over preview drawer, and upvote reports.
+4. **Secure Complaint Tracker (`/track`)**: Enter Reference ID + Tracking Token (or scan QR) to view status history and resolution evidence.
+5. **Admin Portal (`/admin`)**: Sign in to view live overview cards, manage category-wise Table/Kanban queues, bulk-verify/assign issues, upload resolution photos, and export analytics CSVs.
 
 ---
 
-## 12. Known Limitations
+## 8. AI Development Experience (Frigga Cloud Code0)
 
-- **Reverse Geocoding / Search**: Location search relies on OpenStreetMap's public Nominatim endpoint, which has rate limits under heavy traffic.
-- **Voter Fingerprinting**: Without mandatory citizen login, duplicate upvote prevention relies on a client-stored voter token combined with IP/User-Agent hashing; clearing browser storage or switching devices allows a separate vote.
-- **Local Image Fallback**: When Cloudinary credentials are omitted, uploaded images are stored on the local filesystem (`backend/uploads/`), which is not suitable for ephemeral multi-instance cloud hosting without configuring Cloudinary.
+This project was built using **Frigga Cloud's Code0** AI coding extension directly inside the IDE. Code0 accelerated development by helping design the modular MERN architecture, scaffold clean service/controller layers, implement geospatial and UI workflows, debug production deployment issues, and verify changes against automated tests and production builds.
+
+### Specific Tasks Where Code0 Was Used
+
+1. **Modular Backend Architecture, GeoJSON Schema & State Machine**
+   - **Assistance Received:** Code0 helped structure the Express/Mongoose separation (models, Zod validators, services, controllers, routes), configure the `Issue` `2dsphere` geospatial index and `Vote` unique compound index, and implement `ALLOWED_STATUS_TRANSITIONS` plus the multi-factor priority scoring formula.
+   - **Independent Verification:** Verified by running the Vitest + Supertest suite against `mongodb-memory-server` (`17/17` tests passing), confirming invalid status transitions return `400`, duplicate upvotes return `409`, and anonymous reports omit reporter PII.
+
+2. **4-Step Citizen Reporting Wizard, Reverse Geocoding & QR Receipt**
+   - **Assistance Received:** Code0 refactored the reporting form into a 4-step guided wizard with client-side image compression (`canvas.toBlob`), drag-and-drop uploads, OpenStreetMap Nominatim reverse geocoding auto-fill, duplicate-detection prompts, and a printable QR tracking receipt (`qrcode.react`).
+   - **Independent Verification:** Verified with `vite build` and end-to-end testing of `multipart/form-data` submissions against the Express API.
+
+3. **Interactive Clustered Map, Side Drawer & Before/After Comparison UI**
+   - **Assistance Received:** Code0 integrated `leaflet.markercluster` with custom category-colored pins, a slide-over issue preview drawer, `"Near Me"` `$geoWithin` distance filtering, an accessible image lightbox, and an interactive Before/After resolution slider.
+   - **Independent Verification:** Verified the production bundle in Chrome DevTools after resolving a Rollup ESM `window.L` initialization issue (`leafletSetup.js`) so `/issues?view=map` renders clusters cleanly in production.
+
+4. **Admin Category-Wise Kanban, Bulk Actions, SLA Badges & Analytics**
+   - **Assistance Received:** Code0 built the admin Table/Kanban toggle, `POST /api/admin/issues/bulk` endpoint for bulk verification/assignment, SLA countdown badges (`Due in` / `Overdue by`), CSV exports, and Recharts analytics pipelines.
+   - **Independent Verification:** Verified role-based access enforcement (`401`/`403`), aggregation accuracy, and CSV download formatting.
+
+5. **Production Deployment & Troubleshooting (Atlas, Render, Vercel)**
+   - **Assistance Received:** Code0 diagnosed and fixed production issues including `querySrv ETIMEOUT` on local Windows DNS (`dns.setServers(['8.8.8.8', '1.1.1.1'])`), Vercel's `404` root-directory/SPA routing (`vercel.json`), Render's reverse-proxy `trust proxy` rate-limit validation, CORS origin normalization, and Cloudinary fallback handling.
+   - **Independent Verification:** Verified live `/api/health` and `/api/categories` responses on Render, confirmed `vite build` and `vitest run` (`17/17` passed), and pushed verified commits to GitHub.
 
 ---
 
-## 13. AI-Assisted Development Experience
+## 9. Known Limitations
 
-1. **Modular Backend Architecture & Data Modeling**: Used AI assistance to structure the Express/Mongoose separation (models, Zod validators, services, controllers, routes) and design the `Issue` `2dsphere` geospatial index and `Vote` unique compound index. Independently verified by inspecting schema indexes and running Supertest integration tests against `mongodb-memory-server`.
-2. **Enforced Status State Machine & Priority Scoring**: Collaborated on `ALLOWED_STATUS_TRANSITIONS` and the multi-factor priority scoring formula (severity, upvotes, age, overdue bonus). Verified by writing unit/integration assertions that reject invalid jumps (e.g., `Reported → Resolved`) and confirm automatic priority escalation.
-3. **Interactive Citizen Reporting & Duplicate Detection UI**: Built the multi-section React reporting form with Leaflet map pin selection, browser geolocation, and pre-submit duplicate checking. Verified the production bundle with `vite build` and validated API payload compatibility with Multer `multipart/form-data`.
-4. **Admin Category-Wise Dashboard & Recharts Analytics**: Implemented the separate admin portal with category-grouped queues, resolution evidence uploads, and aggregation pipelines for monthly trends and resolution times. Verified aggregation outputs and role-based access restrictions (`401`/`403`) in the automated test suite.
+- **Reverse Geocoding Rate Limits**: Address search and auto-fill rely on OpenStreetMap's public Nominatim endpoint, which enforces strict rate limits under heavy concurrent usage.
+- **Unauthenticated Voter Fingerprinting**: Without mandatory citizen login, duplicate upvote prevention combines a client-stored voter token with IP/User-Agent hashing; clearing browser storage or switching devices allows a separate vote.
+- **Render Free-Tier Cold Starts**: On Render's free tier, the backend spins down after 15 minutes of inactivity and takes ~30–50 seconds to wake up on the first request.
+- **Local Image Fallback**: If Cloudinary credentials are not configured, uploaded images fall back to local disk storage (`backend/uploads/`), which is ephemeral on free cloud containers.
