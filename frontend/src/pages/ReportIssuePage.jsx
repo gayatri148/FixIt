@@ -191,9 +191,7 @@ export function ReportIssuePage() {
       }
       files.forEach((f) => fd.append('images', f));
 
-      const res = await api.post('/issues', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const res = await api.post('/issues', fd);
       return res.data.data;
     },
     onSuccess: (data) => {
@@ -204,7 +202,9 @@ export function ReportIssuePage() {
     onError: (err) => {
       const msg = err.response?.data?.message || 'Failed to submit issue. Please check all fields.';
       const details = err.response?.data?.details;
-      setErrorMsg(details ? `${msg}: ${details.map((d) => d.message).join(', ')}` : msg);
+      const fullMsg = details ? `${msg}: ${details.map((d) => d.message).join(', ')}` : msg;
+      setErrorMsg(fullMsg);
+      showToast(fullMsg, 'error');
     },
   });
 

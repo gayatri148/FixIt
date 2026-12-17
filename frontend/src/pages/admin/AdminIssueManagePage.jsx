@@ -99,9 +99,7 @@ export function AdminIssueManagePage() {
       fd.append('notes', evidenceNotes);
       fd.append('markResolved', String(markResolved));
       evidenceFiles.forEach((f) => fd.append('images', f));
-      return api.post(`/admin/issues/${id}/resolution-evidence`, fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      return api.post(`/admin/issues/${id}/resolution-evidence`, fd);
     },
     onSuccess: (res) => {
       setEvidenceFiles([]);

@@ -45,13 +45,18 @@ async function saveBufferLocally(file) {
 export async function uploadIssueImages(files = [], folder = 'fixit/issues') {
   if (!files || files.length === 0) return [];
 
-  const uploads = files.map((file) => {
+  const uploads = files.map(async (file) => {
     if (!detectImageType(file.buffer)) {
       throw new AppError('Uploaded file content is not a supported image format.', 400);
     }
-    return isCloudinaryConfigured
-      ? uploadBufferToCloudinary(file.buffer, folder)
-      : saveBufferLocally(file);
+    if (isCloudinaryConfigured) {
+      try {
+        return await uploadBufferToCloudinary(file.buffer, folder);
+      } catch (err) {
+        console.warn('Cloudinary upload failed, falling back to local storage:', err.message);
+      }
+    }
+    return saveBufferLocally(file);
   });
 
   return Promise.all(uploads);
