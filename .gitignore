@@ -10,3 +10,4 @@ backend/uploads/
 *.log
 coverage/
 .DS_Store
+.code0/tasks
